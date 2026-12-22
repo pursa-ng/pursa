@@ -1,0 +1,178 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Pursa design system — Anthony's tokens.
+  Flat colour only. Money in = green, money out = red, brand blue for general actions.
+*/
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Reddit Sans Variable", "Plus Jakarta Sans Variable", ui-sans-serif, sans-serif;
+
+  /* shadcn semantic colours */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Pursa named colours */
+  --color-navy: var(--brand-navy);
+  --color-brand: var(--brand-blue);
+  --color-sky: var(--brand-sky);
+  --color-sunflower: var(--accent-sunflower);
+  --color-page: var(--surface-page);
+  --color-surface: var(--surface-card);
+  --color-surface-muted: var(--surface-muted);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-money-in: var(--money-in);
+  --color-money-in-tint: var(--money-in-tint);
+  --color-money-out: var(--money-out);
+  --color-money-in-solid: var(--money-in-solid);
+  --color-money-out-solid: var(--money-out-solid);
+  --color-money-out-tint: var(--money-out-tint);
+  --color-pending: var(--pending);
+  --color-pending-tint: var(--pending-tint);
+  --color-subleader: var(--subleader);
+  --color-subleader-tint: var(--subleader-tint);
+
+  /* Radii: 9 / 14 / 22 / pill */
+  --radius-sm: 9px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --radius-2xl: 22px;
+  --radius-3xl: 22px;
+  --radius-4xl: 28px;
+}
+
+:root {
+  --brand-navy: #033473;
+  --brand-blue: #0468bf;
+  --brand-sky: #5bb5d9;
+  --accent-sunflower: #f7c548;
+
+  --surface-page: #f5f7fb;
+  --surface-card: #ffffff;
+  --surface-muted: #e7ecf4;
+  --border-base: #e3e8f0;
+  --border-strong: #c9d3e3;
+  --ink: #0b1630;
+  --ink-muted: #5a6478;
+
+  --money-in: #0e7a43;
+  --money-in-tint: #e3f3ea;
+  --money-out: #c0382a;
+  --money-in-solid: #0e7a43;
+  --money-out-solid: #c0382a;
+  --money-out-tint: #fbe7e4;
+  --pending: #9a5d00;
+  --pending-tint: #fff4db;
+  --subleader: #6d4aff;
+  --subleader-tint: #efeaff;
+
+  --background: var(--surface-page);
+  --foreground: var(--ink);
+  --card: var(--surface-card);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-card);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand-blue);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-muted);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-muted);
+  --accent-foreground: var(--ink);
+  --destructive: var(--money-out);
+  --border: var(--border-base);
+  --input: var(--border-strong);
+  --ring: var(--brand-blue);
+  --radius: 14px;
+}
+
+.dark {
+  --brand-blue: #3d8fe0;
+  --brand-sky: #5bb5d9;
+
+  --surface-page: #071733;
+  --surface-card: #0d2147;
+  --surface-muted: #15305e;
+  --border-base: #1c3768;
+  --border-strong: #2a4a82;
+  --ink: #eef3fb;
+  --ink-muted: #9fb0cc;
+
+  --money-in: #3fbf7a;
+  --money-in-tint: #0f3a2a;
+  --money-out: #f0705f;
+  --money-out-tint: #43201f;
+  --pending: #f3b94a;
+  --pending-tint: #3d2f10;
+  --subleader: #a48fff;
+  --subleader-tint: #2a2458;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "tnum" 1;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .pb-safe {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  /* The fold curve: Pursa's signature motif, used on the navy Holding card */
+  .fold {
+    position: relative;
+    overflow: hidden;
+  }
+  .fold::after {
+    content: "";
+    position: absolute;
+    right: -30%;
+    bottom: -55%;
+    width: 90%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: var(--brand-blue);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
