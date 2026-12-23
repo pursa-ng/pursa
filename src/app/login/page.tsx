@@ -46,7 +46,7 @@ export default function LoginPage() {
     if (error) return toast.error(error.message)
     setStep("code")
     setWait(RESEND_AFTER)
-    toast.success(channel === "sms" ? "Code sent by SMS" : "Code sent on WhatsApp")
+    toast.success("Code sent")
   }
 
   async function verify(token: string) {
@@ -70,12 +70,12 @@ export default function LoginPage() {
           className="mt-14 flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault()
-            if (phoneOk) sendCode("whatsapp")
+            if (phoneOk) sendCode("sms")
           }}
         >
           <h1 className="text-[28px] leading-tight font-bold">{isNew ? "Create your Pursa account" : "Sign in to Pursa"}</h1>
           <p className="mt-2 text-ink-muted">
-            {isNew ? "Enter your phone number. We'll send a code to confirm it's you, then set up your team." : "We'll send a 6-digit code to your WhatsApp."}
+            {isNew ? "Enter your phone number. We'll send a code to confirm it's you, then set up your team." : "We'll text a 6-digit code to your phone."}
           </p>
 
           <Label htmlFor="phone" className="mt-8 mb-2 text-sm font-semibold">
@@ -120,7 +120,7 @@ export default function LoginPage() {
           </button>
           <h1 className="mt-6 text-[28px] leading-tight font-bold">Enter your code</h1>
           <p className="mt-2 text-ink-muted">
-            Sent to <span className="font-semibold text-ink">{e164}</span> on WhatsApp.
+            Sent to <span className="font-semibold text-ink">{e164}</span> by SMS.
           </p>
 
           <div className="mt-8">
@@ -144,10 +144,10 @@ export default function LoginPage() {
 
           <div className="mt-6 text-sm">
             {wait > 0 ? (
-              <p className="text-ink-muted">No code? You can get it by SMS in {wait}s.</p>
+              <p className="text-ink-muted">No code? You can ask for a new one in {wait}s.</p>
             ) : (
               <button type="button" onClick={() => sendCode("sms")} className="font-semibold text-brand" disabled={busy}>
-                Send by SMS instead
+                Send a new code
               </button>
             )}
           </div>
