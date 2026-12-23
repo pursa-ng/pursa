@@ -106,3 +106,62 @@ export async function signOut() {
   await supabase.auth.signOut()
   redirect("/login")
 }
+
+export async function addMonthlyItem(formData: FormData): Promise<Result> {
+  const supabase = await createClient()
+  const teamId = String(formData.get("teamId") ?? "")
+  const name = String(formData.get("name") ?? "").trim()
+  const amount = toKobo(formData.get("amount"))
+  const dueDay = Number(formData.get("dueDay"))
+  if (name.length < 2) return { ok: false, error: "Give the item a name, e.g. Upkeep." }
+  if (amount <= 0) return { ok: false, error: "Enter an amount above ₦0." }
+  if (!(dueDay >= 1 && dueDay <= 28)) return { ok: false, error: "Pick a due day between 1 and 28." }
+  const { error } = await supabase.from("monthly_items").insert({ team_id: teamId, name, amount_kobo: amount, due_day: dueDay })
+  if (error) return { ok: false, error: "Couldn't add the item." }
+  refresh()
+  return { ok: true }
+}
+
+export async function stopMonthlyItem(itemId: string): Promise<Result> {
+  const supabase = await createClient()
+  const { error } = await supabase.from("monthly_items").update({ active: false }).eq("id", itemId)
+  if (error) return { ok: false, error: "Couldn't stop the item." }
+  refresh()
+  return { ok: true }
+}
+
+/** Marks a member's monthly charge paid by recording Money out from their book. */
+export async function payCharge(chargeId: string): Promise<Result> {
+  const supabase = await createClient()
+  const { data: c } = await supabase
+    .from("monthly_charges")
+    .select("id, team_id, member_id, amount_kobo, period, status, monthly_items(name)")
+    .eq("id", chargeId).single()
+  if (!c) return { ok: false, error: "That charge wasn't found." }
+  if (c.status === "paid") return { ok: true }
+  const { data: book } = await supabase.from("books").select("id").eq("member_id", c.member_id).single()
+  if (!book) return { ok: false, error: "This member has no book." }
+  const itemName = (c.monthly_items as unknown as { name: string } | null)?.name ?? "Monthly item"
+  const month = new Date(c.period).toLocaleDateString("en-NG", { month: "long" })
+  const { data: entry, error } = await supabase
+    .from("entries")
+    .insert({ team_id: c.team_id, book_id: book.id, direction: "out", amount_kobo: c.amount_kobo, note: `${itemName} · ${month}`, status: "approved" })
+    .select("id").single()
+  if (error || !entry) return { ok: false, error: "Couldn't record the payment." }
+  await supabase.from("monthly_charges").update({ status: "paid", entry_id: entry.id }).eq("id", chargeId)
+  refresh()
+  return { ok: true }
+}
+
+export async function recordBankCheck(formData: FormData): Promise<Result> {
+  const supabase = await createClient()
+  const teamId = String(formData.get("teamId") ?? "")
+  const bank = toKobo(formData.get("bank"))
+  const books = Number(formData.get("booksTotal"))
+  const note = String(formData.get("note") ?? "").trim() || null
+  if (!String(formData.get("bank") ?? "").trim()) return { ok: false, error: "Enter what your bank app shows." }
+  const { error } = await supabase.from("bank_checks").insert({ team_id: teamId, bank_balance_kobo: bank, books_total_kobo: books, note })
+  if (error) return { ok: false, error: "Couldn't save the check." }
+  refresh()
+  return { ok: true }
+}

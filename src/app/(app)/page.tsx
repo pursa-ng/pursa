@@ -32,17 +32,18 @@ export default async function HomePage() {
 
   const recent = [...visible]
     .sort((a, b) => (b.book?.last_entry_at ?? b.member.created_at).localeCompare(a.book?.last_entry_at ?? a.member.created_at))
-    .slice(0, 4)
+    .slice(0, 6)
 
   const options = visible.map((r) => ({ bookId: r.book!.book_id, name: r.member.display_name + (r.member.id === me.id ? " (you)" : "") }))
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0">
+     <div className="space-y-6">
       <header className="flex items-center gap-2.5">
-        <Mark className="h-5 dark:hidden" />
-        <Mark onDark className="hidden h-5 dark:block" />
+        <Mark className="h-5 lg:hidden dark:hidden" />
+        <Mark onDark className="hidden h-5 dark:block lg:dark:hidden" />
         <div className="min-w-0">
-          <p className="text-[15px] leading-tight font-semibold">Hi, {firstName(profile?.full_name ?? me.display_name)}</p>
+          <p className="text-[15px] leading-tight font-semibold lg:text-[26px] lg:font-bold">Hi, {firstName(profile?.full_name ?? me.display_name)}</p>
           <p className="truncate text-[12px] text-ink-muted">{team.name}</p>
         </div>
       </header>
@@ -77,6 +78,8 @@ export default async function HomePage() {
         </section>
       )}
 
+     </div>
+     <div className="space-y-6 lg:pt-[52px]">
       <section>
         <div className="mb-2.5 flex items-center justify-between">
           <h2 className="text-[17px] font-bold">Recent books</h2>
@@ -106,6 +109,7 @@ export default async function HomePage() {
           <p className="mt-1 text-[13px] text-ink-muted">Reading bank receipts automatically is coming soon. For now, record it with Money in or Money out.</p>
         </section>
       )}
+     </div>
     </div>
   )
 }

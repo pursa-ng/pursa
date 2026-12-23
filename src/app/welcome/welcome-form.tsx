@@ -10,7 +10,7 @@ import { createTeam } from "./actions"
 export function WelcomeForm({ defaultName }: { defaultName: string }) {
   const [state, action, pending] = useActionState(createTeam, {})
   return (
-    <form action={action} className="mt-8 flex flex-1 flex-col">
+    <form action={action} className="mt-8 flex flex-1 flex-col lg:flex-none">
       <Label htmlFor="fullName" className="mb-2 text-sm font-semibold">Your full name</Label>
       <Input id="fullName" name="fullName" defaultValue={defaultName} autoComplete="name" placeholder="Adaeze Okonkwo" className="h-12 text-[16px]" required />
 
@@ -20,10 +20,13 @@ export function WelcomeForm({ defaultName }: { defaultName: string }) {
 
       {state.error && <p className="mt-4 text-sm font-medium text-money-out">{state.error}</p>}
 
-      <div className="mt-auto pt-8">
+      <div className="mt-auto pt-8 lg:mt-8 lg:pt-0">
         <Button type="submit" size="xl" className="w-full" disabled={pending}>
           {pending && <Loader2 className="animate-spin" />} Create my team
         </Button>
+        <p className="mt-4 rounded-lg bg-surface-muted p-3 text-[13px] text-ink-muted">
+          Joining someone else&apos;s team? Ask your leader to add your phone number in Pursa, then sign in again. Your book will be waiting.
+        </p>
       </div>
     </form>
   )

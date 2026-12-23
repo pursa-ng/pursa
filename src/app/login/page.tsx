@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
-import { Lockup } from "@/components/pursa/logo"
+import { AuthShell } from "@/components/pursa/auth-shell"
 import { createClient } from "@/lib/supabase/client"
 
 const RESEND_AFTER = 30
@@ -62,12 +62,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pt-10 pb-safe">
-      <Lockup className="h-8 self-start" />
+    <AuthShell>
 
       {step === "phone" ? (
         <form
-          className="mt-14 flex flex-1 flex-col"
+          className="mt-14 flex flex-1 flex-col lg:mt-0 lg:flex-none"
           onSubmit={(e) => {
             e.preventDefault()
             if (phoneOk) sendCode("sms")
@@ -94,7 +93,7 @@ export default function LoginPage() {
             />
           </div>
 
-          <div className="mt-auto pt-8">
+          <div className="mt-auto pt-8 lg:mt-8 lg:pt-0">
             <Button type="submit" size="xl" className="w-full" disabled={!phoneOk || busy}>
               {busy && <Loader2 className="animate-spin" />} {isNew ? "Create account" : "Send code"}
             </Button>
@@ -107,7 +106,7 @@ export default function LoginPage() {
           </div>
         </form>
       ) : (
-        <div className="mt-10 flex flex-1 flex-col">
+        <div className="mt-10 flex flex-1 flex-col lg:mt-0 lg:flex-none">
           <button
             type="button"
             onClick={() => {
@@ -152,13 +151,13 @@ export default function LoginPage() {
             )}
           </div>
 
-          <div className="mt-auto pt-8">
+          <div className="mt-auto pt-8 lg:mt-8 lg:pt-0">
             <Button size="xl" className="w-full" disabled={code.length < 6 || busy} onClick={() => verify(code)}>
               {busy && <Loader2 className="animate-spin" />} Continue
             </Button>
           </div>
         </div>
       )}
-    </div>
+    </AuthShell>
   )
 }
