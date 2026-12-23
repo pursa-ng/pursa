@@ -24,6 +24,7 @@ function toE164(raw: string) {
 export default function LoginPage() {
   const router = useRouter()
   const [step, setStep] = useState<"phone" | "code">("phone")
+  const [isNew, setIsNew] = useState(false)
   const [phone, setPhone] = useState("")
   const [code, setCode] = useState("")
   const [busy, setBusy] = useState(false)
@@ -72,8 +73,10 @@ export default function LoginPage() {
             if (phoneOk) sendCode("whatsapp")
           }}
         >
-          <h1 className="text-[28px] leading-tight font-bold">Sign in to Pursa</h1>
-          <p className="mt-2 text-ink-muted">We&apos;ll send a 6-digit code to your WhatsApp.</p>
+          <h1 className="text-[28px] leading-tight font-bold">{isNew ? "Create your Pursa account" : "Sign in to Pursa"}</h1>
+          <p className="mt-2 text-ink-muted">
+            {isNew ? "Enter your phone number. We'll send a code to confirm it's you, then set up your team." : "We'll send a 6-digit code to your WhatsApp."}
+          </p>
 
           <Label htmlFor="phone" className="mt-8 mb-2 text-sm font-semibold">
             Phone number
@@ -93,10 +96,13 @@ export default function LoginPage() {
 
           <div className="mt-auto pt-8">
             <Button type="submit" size="xl" className="w-full" disabled={!phoneOk || busy}>
-              {busy && <Loader2 className="animate-spin" />} Send code
+              {busy && <Loader2 className="animate-spin" />} {isNew ? "Create account" : "Send code"}
             </Button>
-            <p className="mt-4 text-center text-[13px] text-ink-muted">
-              New to Pursa? Enter your number and we&apos;ll set up your team next.
+            <p className="mt-4 text-center text-sm text-ink-muted">
+              {isNew ? "Already have an account? " : "New to Pursa? "}
+              <button type="button" onClick={() => setIsNew(!isNew)} className="font-semibold text-brand">
+                {isNew ? "Sign in" : "Create an account"}
+              </button>
             </p>
           </div>
         </form>

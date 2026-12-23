@@ -1,7 +1,9 @@
 import { HideBalanceProvider } from "@/components/pursa/money"
 import { BottomNav } from "@/components/pursa/bottom-nav"
+import { requireTeam } from "@/lib/data"
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  await requireTeam()
   return (
     <HideBalanceProvider>
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
