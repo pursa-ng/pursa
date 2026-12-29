@@ -109,6 +109,7 @@
   --input: var(--border-strong);
   --ring: var(--brand-blue);
   --radius: 14px;
+  color-scheme: light;
 }
 
 .dark {
@@ -131,6 +132,7 @@
   --pending-tint: #3d2f10;
   --subleader: #a48fff;
   --subleader-tint: #2a2458;
+  color-scheme: dark;
 }
 
 @layer base {

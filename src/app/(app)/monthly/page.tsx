@@ -1,12 +1,13 @@
 import { Money } from "@/components/pursa/money"
 import { loadBooks, requireTeam } from "@/lib/data"
 import { cn } from "@/lib/utils"
+import { PageHeader } from "@/components/pursa/card"
 import { AddItem, PayButton, StopItem } from "./client"
 
 export const metadata = { title: "Monthly items" }
 
 export default async function MonthlyPage() {
-  const { supabase, team, isManager } = await requireTeam()
+  const { supabase, team, isManager, me } = await requireTeam()
   const now = new Date()
   const period = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`
   const monthName = now.toLocaleDateString("en-NG", { month: "long", year: "numeric" })
@@ -25,12 +26,9 @@ export default async function MonthlyPage() {
   const name = new Map(members.map((m) => [m.id, m.display_name]))
 
   return (
-    <div className="space-y-6 lg:max-w-3xl">
-      <div>
-        <h1 className="text-[24px] font-bold">Monthly items</h1>
-        <p className="text-sm text-ink-muted">Regular amounts like Upkeep or PV, taken from members&apos; books each month.</p>
-      </div>
-      {isManager && <AddItem teamId={team.id} />}
+    <div className="mx-auto max-w-3xl space-y-5">
+      <PageHeader title="Monthly items" subtitle="Regular amounts like Upkeep or PV, taken from members' books each month."
+        action={me.role === "leader" ? <AddItem teamId={team.id} /> : undefined} />
       {!(items ?? []).length && <p className="rounded-xl border bg-card p-5 text-center text-sm text-ink-muted">No monthly items yet.</p>}
 
       {(items ?? []).map((it) => {
@@ -38,13 +36,13 @@ export default async function MonthlyPage() {
         const paid = list.filter((c) => c.status === "paid").length
         const late = now.getDate() > it.due_day
         return (
-          <section key={it.id} className="overflow-hidden rounded-xl border bg-card">
+          <section key={it.id} className="overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_rgba(11,22,48,0.04)]">
             <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
               <div>
                 <p className="font-bold">{it.name}</p>
                 <p className="text-[13px] text-ink-muted"><Money kobo={it.amount_kobo} /> · due on the {ordinal(it.due_day)} · {paid}/{list.length} paid for {monthName}</p>
               </div>
-              {isManager && <StopItem itemId={it.id} />}
+              {me.role === "leader" && <StopItem itemId={it.id} />}
             </div>
             {list.length === 0 ? (
               <p className="px-4 py-3 text-sm text-ink-muted">Add members to start tracking this item.</p>

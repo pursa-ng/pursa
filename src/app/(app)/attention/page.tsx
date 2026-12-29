@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/pursa/card"
 import Link from "next/link"
 import { AlertTriangle } from "lucide-react"
 import { Money } from "@/components/pursa/money"
@@ -18,15 +19,15 @@ export default async function AttentionPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-[24px] font-bold">Needs attention</h1>
-      {nothing && <p className="rounded-xl border bg-card p-5 text-center text-sm text-ink-muted">All clear. Nothing needs you right now.</p>}
+      <PageHeader title="Needs attention" subtitle="Payout requests waiting for you, and books that are overdrawn." />
+      {nothing && <p className="rounded-2xl border bg-card p-5 text-center text-sm text-ink-muted">All clear. Nothing needs you right now.</p>}
 
       {(pending ?? []).length > 0 && (
         <section>
           <h2 className="mb-2.5 text-[17px] font-bold">Payout requests</h2>
           <ul className="space-y-3">
             {(pending ?? []).map((e) => (
-              <li key={e.id} className="rounded-xl border bg-card p-4">
+              <li key={e.id} className="rounded-2xl border bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-semibold">{name.get(e.book_id) ?? "Member"}</p>
@@ -47,7 +48,7 @@ export default async function AttentionPage() {
       {overdrawn.length > 0 && (
         <section>
           <h2 className="mb-2.5 text-[17px] font-bold">Overdrawn books</h2>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
             {overdrawn.map((r) => (
               <li key={r.member.id}>
                 <Link href={`/books/${r.book!.book_id}`} className="flex items-center gap-3 px-4 py-3">

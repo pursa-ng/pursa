@@ -5,48 +5,47 @@ import { Loader2, Minus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Modal } from "@/components/pursa/modal"
+import { Field, inputClass } from "@/components/pursa/field"
+import { useReceipt } from "@/components/pursa/money-sheet"
 import { requestPayout } from "@/app/(app)/actions"
 
-export function PayoutRequest({ bookId }: { bookId: string }) {
+export function PayoutRequest({ bookId, teamId }: { bookId: string; teamId: string }) {
   const [open, setOpen] = useState(false)
-  const [pending, start] = useTransition()
   return (
     <>
-      <Button variant="money-out" size="xl" className="w-full" onClick={() => setOpen(true)}>
+      <Button variant="money-out" size="xl" className="w-full rounded-xl" onClick={() => setOpen(true)}>
         <Minus strokeWidth={2.75} /> Request money out
       </Button>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-2xl pb-safe">
-          <SheetHeader>
-            <SheetTitle className="font-heading text-xl">Request money out</SheetTitle>
-            <SheetDescription>Your leader approves it before it comes off your book.</SheetDescription>
-          </SheetHeader>
-          <form
-            className="space-y-4 px-4 pb-4"
-            action={(fd) => start(async () => {
-              const r = await requestPayout(fd)
-              if (!r.ok) return void toast.error(r.error)
-              toast.success("Request sent to your leader")
-              setOpen(false)
-            })}
-          >
-            <input type="hidden" name="bookId" value={bookId} />
-            <div>
-              <Label htmlFor="amount" className="mb-2 text-sm font-semibold">Amount</Label>
-              <Input id="amount" name="amount" inputMode="decimal" placeholder="₦0" required className="h-12 text-[18px] font-semibold" />
-            </div>
-            <div>
-              <Label htmlFor="note" className="mb-2 text-sm font-semibold">What it&apos;s for</Label>
-              <Input id="note" name="note" placeholder="e.g. School fees" className="h-12 text-[16px]" />
-            </div>
-            <Button type="submit" size="xl" variant="money-out" className="w-full" disabled={pending}>
-              {pending && <Loader2 className="animate-spin" />} Send request
-            </Button>
-          </form>
-        </SheetContent>
-      </Sheet>
+      {open && <RequestDialog bookId={bookId} teamId={teamId} onClose={() => setOpen(false)} />}
     </>
+  )
+}
+
+function RequestDialog({ bookId, teamId, onClose }: { bookId: string; teamId: string; onClose: () => void }) {
+  const [pending, start] = useTransition()
+  const receipt = useReceipt(teamId)
+  return (
+    <Modal open onOpenChange={(o) => !o && onClose()} title="Request money out" description="Your leader approves it before it comes off your book.">
+      <form className="space-y-4" action={(fd) => start(async () => {
+        try { const p = await receipt.upload(); if (p) fd.set("receiptPath", p) } catch (e) { return void toast.error((e as Error).message) }
+        const r = await requestPayout(fd)
+        if (!r.ok) return void toast.error(r.error)
+        toast.success("Request sent to your leader")
+        onClose()
+      })}>
+        <input type="hidden" name="bookId" value={bookId} />
+        <Field label="Amount (₦)" htmlFor="amount">
+          <Input id="amount" name="amount" inputMode="decimal" placeholder="0" required autoFocus className={`${inputClass} font-heading text-[20px] font-bold`} />
+        </Field>
+        <Field label="What it's for" htmlFor="note">
+          <Input id="note" name="note" placeholder="e.g. School fees" className={inputClass} />
+        </Field>
+        {receipt.ui}
+        <Button type="submit" size="xl" variant="money-out" className="w-full rounded-xl" disabled={pending}>
+          {pending && <Loader2 className="animate-spin" />} Send request
+        </Button>
+      </form>
+    </Modal>
   )
 }

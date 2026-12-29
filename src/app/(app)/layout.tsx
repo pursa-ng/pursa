@@ -1,6 +1,7 @@
 import { HideBalanceProvider } from "@/components/pursa/money"
 import { BottomNav } from "@/components/pursa/bottom-nav"
 import { Sidebar } from "@/components/pursa/sidebar"
+import { TopBar } from "@/components/pursa/topbar"
 import { requireTeam } from "@/lib/data"
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -13,13 +14,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ])
     attention = (count ?? 0) + (over ?? 0)
   }
+  const userName = profile?.full_name ?? me.display_name
   return (
     <HideBalanceProvider>
-      <Sidebar teamName={team.name} userName={profile?.full_name ?? me.display_name} attention={attention} />
-      <div className="min-h-dvh lg:pl-64">
-        <main className="mx-auto w-full max-w-md px-4 pt-4 pb-28 sm:max-w-2xl lg:max-w-5xl lg:px-10 lg:pt-10 lg:pb-12">{children}</main>
+      <Sidebar teamName={team.name} userName={userName} role={me.role} attention={attention} />
+      <div className="min-h-dvh lg:pl-[264px]">
+        <TopBar teamName={team.name} userName={userName} attention={attention} showAlerts={isManager} />
+        <main className="mx-auto w-full max-w-md px-4 pt-2 pb-28 sm:max-w-2xl lg:max-w-6xl lg:px-10 lg:pt-4 lg:pb-14">{children}</main>
       </div>
-      <BottomNav attention={attention} />
+      <BottomNav attention={attention} role={me.role} />
     </HideBalanceProvider>
   )
 }

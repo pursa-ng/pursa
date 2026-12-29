@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import { ArrowLeft, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -22,7 +21,6 @@ function toE164(raw: string) {
 }
 
 export default function LoginPage() {
-  const router = useRouter()
   const [step, setStep] = useState<"phone" | "code">("phone")
   const [isNew, setIsNew] = useState(false)
   const [phone, setPhone] = useState("")
@@ -49,16 +47,20 @@ export default function LoginPage() {
     toast.success("Code sent")
   }
 
+  const [signingIn, setSigningIn] = useState(false)
+
   async function verify(token: string) {
+    if (busy || signingIn) return
     setBusy(true)
     const { error } = await createClient().auth.verifyOtp({ phone: e164, token, type: "sms" })
-    setBusy(false)
     if (error) {
+      setBusy(false)
       setCode("")
       return toast.error("That code didn't work. Check it and try again.")
     }
-    router.replace("/")
-    router.refresh()
+    setSigningIn(true)
+    // Full page load so the new session cookie is read by the server straight away.
+    window.location.assign("/")
   }
 
   return (
@@ -152,8 +154,8 @@ export default function LoginPage() {
           </div>
 
           <div className="mt-auto pt-8 lg:mt-8 lg:pt-0">
-            <Button size="xl" className="w-full" disabled={code.length < 6 || busy} onClick={() => verify(code)}>
-              {busy && <Loader2 className="animate-spin" />} Continue
+            <Button size="xl" className="w-full" disabled={code.length < 6 || busy || signingIn} onClick={() => verify(code)}>
+              {(busy || signingIn) && <Loader2 className="animate-spin" />} {signingIn ? "Signing you in…" : "Continue"}
             </Button>
           </div>
         </div>

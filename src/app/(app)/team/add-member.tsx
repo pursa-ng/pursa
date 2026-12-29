@@ -1,67 +1,45 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useEffect, useState, useTransition } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Loader2, UserPlus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Modal } from "@/components/pursa/modal"
+import { Field, PSelect, inputClass } from "@/components/pursa/field"
 import { addMember } from "@/app/(app)/actions"
 
-export function AddMember({ teamId, parents }: { teamId: string; parents: { id: string; name: string; role: string }[] }) {
+export function AddMember({ teamId, parents, defaultParent }: { teamId: string; parents: { id: string; name: string; role: string }[]; defaultParent: string }) {
+  const params = useSearchParams()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [pending, start] = useTransition()
+  useEffect(() => { if (params.get("add") === "1") setOpen(true) }, [params])
+  const close = () => { setOpen(false); if (params.get("add")) router.replace("/team") }
   return (
     <>
-      <Button size="xl" className="w-full" onClick={() => setOpen(true)}>
-        <UserPlus /> Add member
-      </Button>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-2xl pb-safe">
-          <SheetHeader>
-            <SheetTitle className="font-heading text-xl">Add member</SheetTitle>
-            <SheetDescription>They get a book right away. They can sign in later with this phone number.</SheetDescription>
-          </SheetHeader>
-          <form
-            className="space-y-4 px-4 pb-4"
-            action={(fd) => start(async () => {
-              const r = await addMember(fd)
-              if (!r.ok) return void toast.error(r.error)
-              toast.success("Member added")
-              setOpen(false)
-            })}
-          >
-            <input type="hidden" name="teamId" value={teamId} />
-            <div>
-              <Label htmlFor="name" className="mb-2 text-sm font-semibold">Full name</Label>
-              <Input id="name" name="name" required placeholder="Kemi Adeyemi" className="h-12 text-[16px]" />
-            </div>
-            <div>
-              <Label htmlFor="phone" className="mb-2 text-sm font-semibold">Phone <span className="font-normal text-ink-muted">(optional)</span></Label>
-              <Input id="phone" name="phone" inputMode="tel" placeholder="0803 123 4567" className="h-12 text-[16px]" />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label htmlFor="role" className="mb-2 text-sm font-semibold">Role</Label>
-                <select id="role" name="role" defaultValue="member" className="h-12 w-full rounded-lg border border-input bg-card px-3 text-[16px]">
-                  <option value="member">Member</option>
-                  <option value="subleader">Sub-leader</option>
-                </select>
-              </div>
-              <div>
-                <Label htmlFor="parentId" className="mb-2 text-sm font-semibold">Under</Label>
-                <select id="parentId" name="parentId" defaultValue={parents.find((p) => p.role === "leader")?.id ?? ""} className="h-12 w-full rounded-lg border border-input bg-card px-3 text-[16px]">
-                  {parents.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
-              </div>
-            </div>
-            <Button type="submit" size="xl" className="w-full" disabled={pending}>
-              {pending && <Loader2 className="animate-spin" />} Add member
-            </Button>
-          </form>
-        </SheetContent>
-      </Sheet>
+      <Button size="xl" className="rounded-xl px-5" onClick={() => setOpen(true)}><UserPlus /> Add member</Button>
+      <Modal open={open} onOpenChange={(o) => (o ? setOpen(true) : close())} title="Add member"
+        description="They get a book straight away, and can sign in later with this phone number.">
+        <form className="space-y-4" action={(fd) => start(async () => {
+          const r = await addMember(fd)
+          if (!r.ok) return void toast.error(r.error)
+          toast.success(`${String(fd.get("name")).split(" ")[0]} added`)
+          close()
+        })}>
+          <input type="hidden" name="teamId" value={teamId} />
+          <Field label="Full name" htmlFor="name"><Input id="name" name="name" required placeholder="Kemi Adeyemi" autoFocus className={inputClass} /></Field>
+          <Field label="Phone number" htmlFor="phone" hint="Optional, but needed for them to sign in and get reminders.">
+            <Input id="phone" name="phone" inputMode="tel" placeholder="0803 123 4567" className={inputClass} />
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Role"><PSelect name="role" defaultValue="member" options={[{ value: "member", label: "Member" }, { value: "subleader", label: "Sub-leader", hint: "Manages their own branch" }]} /></Field>
+            <Field label="Under"><PSelect name="parentId" defaultValue={defaultParent} options={parents.map((p) => ({ value: p.id, label: p.name, hint: p.role === "leader" ? "Leader" : "Sub-leader" }))} /></Field>
+          </div>
+          <Button type="submit" size="xl" className="w-full rounded-xl" disabled={pending}>{pending && <Loader2 className="animate-spin" />} Add member</Button>
+        </form>
+      </Modal>
     </>
   )
 }

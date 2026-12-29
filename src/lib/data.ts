@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 export type Role = "leader" | "subleader" | "member"
 
 export type Member = {
+  archived_at?: string | null
   id: string
   display_name: string
   phone: string | null
@@ -70,7 +71,7 @@ export async function requireTeam() {
 /** Members and their book balances, joined. */
 export async function loadBooks(supabase: Awaited<ReturnType<typeof createClient>>, teamId: string) {
   const [{ data: members }, { data: books }] = await Promise.all([
-    supabase.from("team_members").select("id, display_name, phone, role, parent_id, user_id, created_at").eq("team_id", teamId).order("created_at"),
+    supabase.from("team_members").select("id, display_name, phone, role, parent_id, user_id, created_at, archived_at").eq("team_id", teamId).is("archived_at", null).order("created_at"),
     supabase.from("book_balances").select("book_id, member_id, balance_kobo, pending_kobo, last_entry_at").eq("team_id", teamId),
   ])
   const byMember = new Map((books ?? []).map((b) => [b.member_id, b as Book]))
@@ -91,4 +92,18 @@ export function initials(name: string) {
 
 export function firstName(name: string | null | undefined) {
   return (name ?? "").trim().split(/\s+/)[0] || "there"
+}
+
+/** Every member under `rootId` (not including the root). */
+export function descendants(members: Member[], rootId: string) {
+  const out: Member[] = []
+  const walk = (id: string) => members.filter((m) => m.parent_id === id).forEach((c) => { out.push(c); walk(c.id) })
+  walk(rootId)
+  return out
+}
+
+/** Naira string → kobo. */
+export function parseKobo(raw: string) {
+  const n = Number(String(raw ?? "").replace(/[^\d.]/g, ""))
+  return Number.isFinite(n) ? Math.round(n * 100) : 0
 }

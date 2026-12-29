@@ -1,70 +1,92 @@
 "use client"
 
 import { useTransition } from "react"
-import { Loader2 } from "lucide-react"
+import { useTheme } from "next-themes"
+import { Loader2, Monitor, Moon, Sun } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
+import { Field, PSelect, inputClass } from "@/components/pursa/field"
+import { useHideBalance } from "@/components/pursa/money"
 import { updateSettings } from "@/app/(app)/actions"
+import { cn } from "@/lib/utils"
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-const select = "h-12 w-full rounded-lg border border-input bg-card px-3 text-[16px] disabled:opacity-60"
+
+function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-4 rounded-2xl border bg-card p-5 shadow-[0_1px_2px_rgba(11,22,48,0.04)] sm:p-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+      <div>
+        <h2 className="font-heading text-[16px] font-bold">{title}</h2>
+        {description && <p className="mt-1 text-[13px] text-ink-muted">{description}</p>}
+      </div>
+      <div className="space-y-4">{children}</div>
+    </section>
+  )
+}
 
 export function SettingsForm(p: {
   teamId: string; isOwner: boolean; fullName: string; phone: string; teamName: string
-  overdraftDay: number; foreignWithdrawals: string
+  overdraftDay: number; foreignWithdrawals: string; role: string
 }) {
   const [pending, start] = useTransition()
+  const { theme, setTheme } = useTheme()
+  const { hidden, toggle } = useHideBalance()
   return (
-    <form
-      className="space-y-6"
-      action={(fd) => start(async () => {
+    <div className="space-y-5">
+      <form className="space-y-5" action={(fd) => start(async () => {
         const r = await updateSettings(fd)
         if (r.ok) toast.success("Settings saved")
         else toast.error(r.error)
-      })}
-    >
-      <input type="hidden" name="teamId" value={p.teamId} />
-      <section className="space-y-4 rounded-xl border bg-card p-4">
-        <h2 className="font-bold">You</h2>
-        <div>
-          <Label htmlFor="fullName" className="mb-2 text-sm font-semibold">Full name</Label>
-          <Input id="fullName" name="fullName" defaultValue={p.fullName} className="h-12 text-[16px]" />
-        </div>
-        <div>
-          <Label className="mb-2 text-sm font-semibold">Phone</Label>
-          <p className="text-[15px] text-ink-muted">{p.phone ? `+${p.phone.replace(/^\+/, "")}` : "—"}</p>
-        </div>
-      </section>
+      })}>
+        <input type="hidden" name="teamId" value={p.teamId} />
+        <Section title="Your profile" description="How you appear to your team.">
+          <Field label="Full name" htmlFor="fullName"><Input id="fullName" name="fullName" defaultValue={p.fullName} className={inputClass} /></Field>
+          <Field label="Phone number" hint="You sign in with this number. To change it, contact Pursa support.">
+            <div className="flex h-12 items-center rounded-xl border bg-surface-muted/50 px-3.5 text-[15px] text-ink-muted">{p.phone ? `+${p.phone.replace(/^\+/, "")}` : "—"}</div>
+          </Field>
+        </Section>
 
-      <section className="space-y-4 rounded-xl border bg-card p-4">
-        <h2 className="font-bold">Team</h2>
-        <div>
-          <Label htmlFor="teamName" className="mb-2 text-sm font-semibold">Team name</Label>
-          <Input id="teamName" name="teamName" defaultValue={p.teamName} disabled={!p.isOwner} className="h-12 text-[16px]" />
-        </div>
-        <div>
-          <Label htmlFor="overdraftDay" className="mb-2 text-sm font-semibold">Overdraft reminder day</Label>
-          <select id="overdraftDay" name="overdraftDay" defaultValue={p.overdraftDay} disabled={!p.isOwner} className={select}>
-            {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-          </select>
-          <p className="mt-2 text-[13px] text-ink-muted">Members with an overdrawn book get a reminder on this day.</p>
-        </div>
-        <div>
-          <Label htmlFor="foreignWithdrawals" className="mb-2 text-sm font-semibold">Members · foreign withdrawals</Label>
-          <select id="foreignWithdrawals" name="foreignWithdrawals" defaultValue={p.foreignWithdrawals} disabled={!p.isOwner} className={select}>
-            <option value="approve">Ask me to approve</option>
-            <option value="allow">Allow</option>
-            <option value="block">Don&apos;t allow</option>
-          </select>
-        </div>
-        {!p.isOwner && <p className="text-[13px] text-ink-muted">Only the team owner can change team settings.</p>}
-      </section>
+        {p.role !== "member" && (
+          <Section title="Team" description={p.isOwner ? "Settings for everyone in your team." : "Only the team leader can change these."}>
+            <Field label="Team name" htmlFor="teamName"><Input id="teamName" name="teamName" defaultValue={p.teamName} disabled={!p.isOwner} className={inputClass} /></Field>
+            <Field label="Overdraft reminder day" hint="Members with an overdrawn book get a reminder on this day.">
+              <PSelect name="overdraftDay" defaultValue={String(p.overdraftDay)} disabled={!p.isOwner} options={DAYS.map((d, i) => ({ value: String(i), label: d }))} />
+            </Field>
+            <Field label="Members · foreign withdrawals" hint="When a member asks for money out to a foreign account.">
+              <PSelect name="foreignWithdrawals" defaultValue={p.foreignWithdrawals} disabled={!p.isOwner} options={[
+                { value: "approve", label: "Ask me to approve" }, { value: "allow", label: "Allow" }, { value: "block", label: "Don't allow" }]} />
+            </Field>
+          </Section>
+        )}
 
-      <Button type="submit" size="xl" className="w-full" disabled={pending}>
-        {pending && <Loader2 className="animate-spin" />} Save changes
-      </Button>
-    </form>
+        <div className="flex justify-end">
+          <Button type="submit" size="xl" className="w-full rounded-xl px-6 sm:w-auto" disabled={pending}>{pending && <Loader2 className="animate-spin" />} Save changes</Button>
+        </div>
+      </form>
+
+      <Section title="Appearance" description="Choose how Pursa looks on this device.">
+        <div className="grid grid-cols-3 gap-2">
+          {([["light", Sun, "Light"], ["dark", Moon, "Dark"], ["system", Monitor, "Automatic"]] as const).map(([v, Icon, label]) => (
+            <button key={v} type="button" onClick={() => setTheme(v)}
+              className={cn("flex flex-col items-center gap-2 rounded-xl border-2 py-4 text-[13px] font-semibold transition-colors",
+                theme === v ? "border-brand bg-brand/5 text-brand" : "border-border text-ink-muted hover:border-border-strong")}>
+              <Icon className="size-5" /> {label}
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Privacy" description="For when you open Pursa around other people.">
+        <label className="flex items-center justify-between gap-4">
+          <span>
+            <span className="block text-[15px] font-semibold">Hide balances</span>
+            <span className="block text-[13px] text-ink-muted">Shows ₦•••••• instead of amounts on this device.</span>
+          </span>
+          <Switch checked={hidden} onCheckedChange={toggle} />
+        </label>
+      </Section>
+    </div>
   )
 }

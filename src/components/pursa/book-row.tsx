@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Money } from "@/components/pursa/money"
-import { initials, type Book, type Member } from "@/lib/data"
+import { type Book, type Member } from "@/lib/data"
+import { initials } from "@/lib/initials"
 import { cn } from "@/lib/utils"
 
 const ago = new Intl.RelativeTimeFormat("en", { numeric: "auto" })
@@ -18,9 +19,9 @@ export function BookRow({ member, book }: { member: Member; book: Book | null })
   const note = bal < 0 ? "Overdrawn" : member.role === "leader" ? "You · leader" : sub ? "Sub-leader" : when(book?.last_entry_at ?? null)
   return (
     <li>
-      <Link href={book ? `/books/${book.book_id}` : "#"} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50">
-        <Avatar className="size-10">
-          <AvatarFallback className={cn("text-[13px] font-semibold", sub ? "bg-subleader-tint text-subleader" : "bg-surface-muted text-navy dark:text-sky")}>
+      <Link href={book ? `/books/${book.book_id}` : "#"} className="flex items-center gap-3 px-5 py-3 hover:bg-muted/40">
+        <Avatar className="size-10 rounded-xl after:rounded-xl">
+          <AvatarFallback className={cn("rounded-xl text-[13px] font-bold", sub ? "bg-subleader-tint text-subleader" : "bg-surface-muted text-navy dark:text-sky")}>
             {initials(member.display_name)}
           </AvatarFallback>
         </Avatar>

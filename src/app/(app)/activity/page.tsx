@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/pursa/card"
 import Link from "next/link"
 import { Money } from "@/components/pursa/money"
 import { loadBooks, requireTeam } from "@/lib/data"
@@ -21,8 +22,8 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   const filters = [["all", "All"], ["in", "Money in"], ["out", "Money out"], ["pending", "Waiting"]]
 
   return (
-    <div className="space-y-4 lg:max-w-3xl">
-      <h1 className="text-[24px] font-bold">Activity</h1>
+    <div className="space-y-4 mx-auto max-w-3xl">
+      <PageHeader title="Activity" subtitle="Every Money in and Money out in your team, newest first." />
       <div className="flex gap-2 overflow-x-auto">
         {filters.map(([k, label]) => (
           <Link key={k} href={k === "all" ? "/activity" : `/activity?f=${k}`}
@@ -32,9 +33,9 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
       {!(entries ?? []).length ? (
-        <p className="rounded-xl border bg-card p-5 text-center text-sm text-ink-muted">Nothing here yet.</p>
+        <p className="rounded-2xl border bg-card p-5 text-center text-sm text-ink-muted">Nothing here yet.</p>
       ) : (
-        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+        <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
           {(entries ?? []).map((e) => (
             <li key={e.id}>
               <Link href={`/books/${e.book_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50">

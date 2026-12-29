@@ -21,6 +21,7 @@ export async function recordEntry(formData: FormData): Promise<Result> {
   const direction = formData.get("direction") === "out" ? "out" : "in"
   const amount = toKobo(formData.get("amount"))
   const note = String(formData.get("note") ?? "").trim() || null
+  const receipt = String(formData.get("receiptPath") ?? "") || null
   if (!bookId) return { ok: false, error: "Choose whose book this is for." }
   if (amount <= 0) return { ok: false, error: "Enter an amount above ₦0." }
 
@@ -29,7 +30,7 @@ export async function recordEntry(formData: FormData): Promise<Result> {
 
   const { error } = await supabase
     .from("entries")
-    .insert({ team_id: book.team_id, book_id: bookId, direction, amount_kobo: amount, note, status: "approved" })
+    .insert({ team_id: book.team_id, book_id: bookId, direction, amount_kobo: amount, note, status: "approved", receipt_path: receipt })
   if (error) return { ok: false, error: "Couldn't record it. You may not have permission for this book." }
   refresh()
   return { ok: true }
@@ -40,12 +41,13 @@ export async function requestPayout(formData: FormData): Promise<Result> {
   const bookId = String(formData.get("bookId") ?? "")
   const amount = toKobo(formData.get("amount"))
   const note = String(formData.get("note") ?? "").trim() || null
+  const receipt = String(formData.get("receiptPath") ?? "") || null
   if (amount <= 0) return { ok: false, error: "Enter an amount above ₦0." }
   const { data: book } = await supabase.from("books").select("team_id").eq("id", bookId).single()
   if (!book) return { ok: false, error: "That book wasn't found." }
   const { error } = await supabase
     .from("entries")
-    .insert({ team_id: book.team_id, book_id: bookId, direction: "out", amount_kobo: amount, note, status: "pending" })
+    .insert({ team_id: book.team_id, book_id: bookId, direction: "out", amount_kobo: amount, note, status: "pending", receipt_path: receipt })
   if (error) return { ok: false, error: "Couldn't send the request." }
   refresh()
   return { ok: true }
@@ -162,6 +164,59 @@ export async function recordBankCheck(formData: FormData): Promise<Result> {
   if (!String(formData.get("bank") ?? "").trim()) return { ok: false, error: "Enter what your bank app shows." }
   const { error } = await supabase.from("bank_checks").insert({ team_id: teamId, bank_balance_kobo: bank, books_total_kobo: books, note })
   if (error) return { ok: false, error: "Couldn't save the check." }
+  refresh()
+  return { ok: true }
+}
+
+/** One Money in or Money out split across several books. `parts` is JSON: [{ bookId, amountKobo }]. */
+export async function recordSplit(formData: FormData): Promise<Result> {
+  const supabase = await createClient()
+  const direction = formData.get("direction") === "out" ? "out" : "in"
+  const note = String(formData.get("note") ?? "").trim() || null
+  const receipt = String(formData.get("receiptPath") ?? "") || null
+  let parts: { bookId: string; amountKobo: number }[] = []
+  try { parts = JSON.parse(String(formData.get("parts") ?? "[]")) } catch { return { ok: false, error: "Something went wrong with the split." } }
+  parts = parts.filter((p) => p.bookId && p.amountKobo > 0)
+  if (parts.length < 2) return { ok: false, error: "Choose at least two members with amounts above ₦0." }
+
+  const { data: books } = await supabase.from("books").select("id, team_id").in("id", parts.map((p) => p.bookId))
+  if (!books || books.length !== parts.length) return { ok: false, error: "Some of those books weren't found." }
+  const team = new Map(books.map((b) => [b.id, b.team_id]))
+  const { error } = await supabase.from("entries").insert(
+    parts.map((p) => ({ team_id: team.get(p.bookId), book_id: p.bookId, direction, amount_kobo: p.amountKobo, note, status: "approved", receipt_path: receipt }))
+  )
+  if (error) return { ok: false, error: "Couldn't record the split. You may not manage one of these books." }
+  refresh()
+  return { ok: true }
+}
+
+export async function updateMember(formData: FormData): Promise<Result> {
+  const supabase = await createClient()
+  const id = String(formData.get("memberId") ?? "")
+  const name = String(formData.get("name") ?? "").trim()
+  const phone = String(formData.get("phone") ?? "").trim() || null
+  const role = String(formData.get("role") ?? "")
+  const parentId = String(formData.get("parentId") ?? "") || null
+  if (name.length < 2) return { ok: false, error: "Enter the member's name." }
+  if (parentId === id) return { ok: false, error: "A member can't be under themselves." }
+  const patch: Record<string, unknown> = { display_name: name, phone }
+  if (role === "member" || role === "subleader") patch.role = role
+  if (parentId) patch.parent_id = parentId
+  const { error } = await supabase.from("team_members").update(patch).eq("id", id)
+  if (error) return { ok: false, error: "Couldn't save. You can only edit members in your branch." }
+  refresh()
+  return { ok: true }
+}
+
+export async function archiveMember(memberId: string): Promise<Result> {
+  const supabase = await createClient()
+  const { data: book } = await supabase.from("book_balances").select("balance_kobo, pending_kobo").eq("member_id", memberId).maybeSingle()
+  if (book && (book.balance_kobo !== 0 || book.pending_kobo !== 0))
+    return { ok: false, error: "Settle this book to ₦0 and clear waiting requests before removing the member." }
+  const { count } = await supabase.from("team_members").select("id", { count: "exact", head: true }).eq("parent_id", memberId).is("archived_at", null)
+  if (count) return { ok: false, error: "Move the people under this member first." }
+  const { error } = await supabase.from("team_members").update({ archived_at: new Date().toISOString() }).eq("id", memberId)
+  if (error) return { ok: false, error: "Couldn't remove this member." }
   refresh()
   return { ok: true }
 }

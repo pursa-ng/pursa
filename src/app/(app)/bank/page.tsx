@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/pursa/card"
 import { Money } from "@/components/pursa/money"
 import { loadBooks, requireTeam } from "@/lib/data"
 import { cn } from "@/lib/utils"
@@ -15,18 +16,18 @@ export default async function BankPage() {
   const diff = last ? last.bank_balance_kobo - last.books_total_kobo : null
 
   return (
-    <div className="space-y-6 lg:max-w-3xl">
+    <div className="space-y-6 mx-auto max-w-3xl">
       <div>
-        <h1 className="text-[24px] font-bold">Books vs bank</h1>
+        <PageHeader title="Books vs bank" subtitle="Check that the money in your bank matches what your books say you hold." />
         <p className="text-sm text-ink-muted">Check that the money in your bank matches what your books say you hold.</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border bg-card p-4">
+        <div className="rounded-2xl border bg-card p-4">
           <p className="text-sm text-ink-muted">Your books say you hold</p>
           <p className="mt-1 font-heading text-[26px] font-bold"><Money kobo={booksTotal} /></p>
         </div>
-        <div className="rounded-xl border bg-card p-4">
+        <div className="rounded-2xl border bg-card p-4">
           <p className="text-sm text-ink-muted">Last bank check</p>
           {last ? (
             <>
@@ -44,7 +45,7 @@ export default async function BankPage() {
       {(checks ?? []).length > 0 && (
         <section>
           <h2 className="mb-2.5 text-[17px] font-bold">Past checks</h2>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
             {(checks ?? []).map((c) => {
               const d = c.bank_balance_kobo - c.books_total_kobo
               return (
