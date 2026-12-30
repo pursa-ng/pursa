@@ -14,7 +14,7 @@ export function BookSearch({ defaultValue }: { defaultValue: string }) {
         defaultValue={defaultValue}
         placeholder="Search members"
         aria-label="Search members"
-        className="h-11 pl-10 text-[16px]"
+        className="h-11 rounded-xl bg-card pl-10 text-[16px]"
         onChange={(e) => router.replace(e.target.value ? `/books?q=${encodeURIComponent(e.target.value)}` : "/books")}
       />
     </div>

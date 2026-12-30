@@ -2,7 +2,8 @@ import Link from "next/link"
 import { Suspense } from "react"
 import { ChevronRight } from "lucide-react"
 import { Money } from "@/components/pursa/money"
-import { PageHeader } from "@/components/pursa/card"
+import { PageHeader, RichEmpty } from "@/components/pursa/card"
+import { TeamArt } from "@/components/pursa/illustrations"
 import { initials } from "@/lib/initials"
 import { loadBooks, requireTeam, type Book, type Member } from "@/lib/data"
 import { cn } from "@/lib/utils"
@@ -58,13 +59,23 @@ export default async function TeamPage() {
   const root = me.role === "subleader" ? members.find((m) => m.id === me.id) : leader
   const subs = members.filter((m) => m.role === "subleader").length
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <PageHeader title="Team" subtitle={`${members.length} ${members.length === 1 ? "person" : "people"}${subs ? ` · ${subs} sub-leader${subs === 1 ? "" : "s"}` : ""}`}
         action={isManager ? <Suspense><AddMember teamId={team.id} parents={parents} defaultParent={me.id} /></Suspense> : undefined} />
       <ul className="rounded-2xl border bg-card p-2 shadow-[0_1px_2px_rgba(11,22,48,0.04)]">
         {root && <Node m={root} depth={0} />}
       </ul>
-      {members.length <= 1 && isManager && <p className="mt-4 text-center text-sm text-ink-muted">Add members to build your team tree. Sub-leaders get their own branch.</p>}
+      {members.length <= 1 && isManager && (
+        <div className="mt-5">
+          <RichEmpty art={<TeamArt />} title="Build your team tree"
+            body="Add the people you hold money for. Make your strongest people sub-leaders and they can run their own branch: they record money and approve payouts for their people only."
+            steps={[
+              { title: "Add members", body: "Each one gets a book right away." },
+              { title: "Choose sub-leaders", body: "They manage only the people under them." },
+              { title: "Invite on WhatsApp", body: "Members sign in with their phone to see their book." },
+            ]} />
+        </div>
+      )}
     </div>
   )
 }

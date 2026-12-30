@@ -14,9 +14,9 @@ export function Decide({ entryId }: { entryId: string }) {
       toast.success(d === "approved" ? "Approved. It's now off their book." : "Declined")
     })
   return (
-    <div className="mt-4 grid grid-cols-2 gap-3">
-      <Button variant="outline" className="h-11" disabled={pending} onClick={() => go("rejected")}>Decline</Button>
-      <Button className="h-11" disabled={pending} onClick={() => go("approved")}>Approve</Button>
+    <div className="mt-4 grid grid-cols-2 gap-3 sm:ml-14 sm:max-w-sm">
+      <Button variant="outline" className="h-11 rounded-xl" disabled={pending} onClick={() => go("rejected")}>Decline</Button>
+      <Button className="h-11 rounded-xl" disabled={pending} onClick={() => go("approved")}>Approve</Button>
     </div>
   )
 }
