@@ -80,7 +80,7 @@ export default async function HomePage() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-6">
         <div className="space-y-4">
           <HoldingCard kobo={holding} books={visible.length} line={in30 > 0 ? `${formatNairaServer(in30)} in this month` : ""} />
-          <MoneyActions books={options} teamId={team.id} />
+          <MoneyActions books={options} teamId={team.id} receiptShortcut />
         </div>
         <div className="hidden grid-cols-2 gap-4 lg:grid">
           <Kpi icon={<ArrowDownLeft className="size-[18px]" />} tone="in" label="Money in · 30 days" value={<Money kobo={in30} />} />
