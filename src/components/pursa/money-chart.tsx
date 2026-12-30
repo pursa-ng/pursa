@@ -9,6 +9,17 @@ export function MoneyChart({ months }: { months: { label: string; in: number; ou
   const [hover, setHover] = useState<number | null>(null)
   const max = Math.max(1, ...months.flatMap((m) => [m.in, m.out]))
   const H = 160
+  if (months.every((m) => m.in === 0 && m.out === 0)) {
+    return (
+      <div className="flex h-[190px] flex-col items-center justify-center rounded-xl bg-surface-muted/40 text-center">
+        <div className="flex items-end gap-1.5 opacity-40">
+          {[28, 44, 36, 60, 48, 72].map((h, i) => <span key={i} className={`w-3 rounded-t ${i % 2 ? "bg-money-out" : "bg-money-in"}`} style={{ height: h }} />)}
+        </div>
+        <p className="mt-4 text-[14px] font-semibold">No money recorded yet</p>
+        <p className="mt-1 text-[12px] text-ink-muted">Your monthly money in and out will chart here.</p>
+      </div>
+    )
+  }
   return (
     <div>
       <div className="flex h-[190px] items-end gap-3 sm:gap-5">

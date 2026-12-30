@@ -22,7 +22,7 @@ export async function MemberHome({ ctx }: { ctx: Awaited<ReturnType<typeof requi
         <h1 className="font-heading text-[24px] leading-tight font-bold lg:text-[30px]">Hi, {firstName(profile?.full_name ?? me.display_name)}</h1>
         <p className="mt-0.5 text-[14px] text-ink-muted">{leader?.display_name ?? "Your leader"} keeps your book in {team.name}.</p>
       </div>
-      <section className="fold rounded-3xl bg-navy p-6 text-white">
+      <section className="fold relative rounded-3xl bg-navy p-6 text-white">
         <div className="relative z-10">
           <p className="text-sm text-white/75">Your balance</p>
           <p className={cn("mt-2 font-heading text-[38px] leading-none font-bold", bal < 0 && "text-[#ffb4a8]")}><Money kobo={bal} /></p>

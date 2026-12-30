@@ -31,7 +31,8 @@ export function SettingsForm(p: {
   overdraftDay: number; foreignWithdrawals: string; role: string
 }) {
   const [pending, start] = useTransition()
-  const { theme, setTheme } = useTheme()
+  const { theme: t, setTheme } = useTheme()
+  const theme = t ?? "system"
   const { hidden, toggle } = useHideBalance()
   return (
     <div className="space-y-5">

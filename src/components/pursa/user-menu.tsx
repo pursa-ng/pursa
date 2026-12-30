@@ -9,7 +9,8 @@ import { signOut } from "@/app/(app)/actions"
 import { cn } from "@/lib/utils"
 
 export function UserMenu({ name, dark = false, compact = false }: { name: string; dark?: boolean; compact?: boolean }) {
-  const { theme, setTheme } = useTheme()
+  const { theme: t, setTheme } = useTheme()
+  const theme = t ?? "system"
   return (
     <Menu.Root>
       <Menu.Trigger
